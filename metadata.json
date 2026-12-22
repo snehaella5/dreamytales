@@ -1,0 +1,6 @@
+{
+  "name": "Dreamtale",
+  "description": "A dreamy story & webtoon reader with a built-in Character Codex, visual Comic Panel Studio, atmospheric overlays, and ambient night-sky soundscapes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

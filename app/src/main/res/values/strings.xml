@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Dreamtale</string>
+    <string name="tagline">Stories draped in starlight</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_codex">Codex</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_library">Library</string>
+    <string name="action_read_now">Read Tale</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_create_tale">New Tale</string>
+    <string name="action_save">Save</string>
+    <string name="action_share">Share</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="soundscape_title">Ambient Soundscape</string>
+    <string name="atmosphere_title">Dream Atmosphere</string>
+    <string name="section_continue_reading">Continue Reading</string>
+    <string name="section_featured_tales">Most Popular</string>
+    <string name="section_updated_today">Updated Tonight</string>
+    <string name="empty_library_title">Your shelf awaits its first dream</string>
+    <string name="empty_library_subtitle">Bookmark a tale or craft your own story inside the studio.</string>
+</resources>

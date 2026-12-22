@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "Story": {
+      "title": "Story",
+      "description": "A dreamy tale record storing user-authored metadata, bookmark/like toggles, reading progress, and personal notes.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Story title (1-120 chars)." },
+        "author": { "type": "string", "description": "Author display name (1-80 chars)." },
+        "synopsis": { "type": "string", "description": "Story synopsis (0-1200 chars)." },
+        "genre": { "type": "string", "description": "Genre badge (1-40 chars)." },
+        "coverKey": { "type": "string", "description": "Artwork key mapped to a bundled drawable or gradient." },
+        "atmosphere": {
+          "type": "string",
+          "enum": ["STARLIGHT", "EMBERS", "AURORA", "PETALS", "FIREFLIES", "RAIN", "NONE"],
+          "description": "Default reader particle atmosphere."
+        },
+        "bookmarked": { "type": "boolean", "description": "Whether the user bookmarked this tale." },
+        "liked": { "type": "boolean", "description": "Whether the user liked this tale." },
+        "currentChapter": { "type": "integer", "description": "Latest chapter read (0-999)." },
+        "totalChapters": { "type": "integer", "description": "Total chapters available (1-999)." },
+        "customStory": { "type": "boolean", "description": "True if created by the user." },
+        "readerNote": { "type": "string", "description": "Personal reader reflection note (0-1000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "title", "author", "synopsis", "genre", "coverKey", "atmosphere", "bookmarked", "liked", "currentChapter", "totalChapters", "customStory", "readerNote", "createdAt", "updatedAt"]
+    },
+    "CharacterProfile": {
+      "title": "CharacterProfile",
+      "description": "A Character Codex sheet with personality sliders, trait chips, visual appearance swatches, and backstory.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Character name (1-80 chars)." },
+        "title": { "type": "string", "description": "Character epithet or role (0-80 chars)." },
+        "realm": { "type": "string", "description": "Origin realm or setting (0-80 chars)." },
+        "age": { "type": "integer", "description": "Character age (0-9999)." },
+        "birthday": { "type": "string", "description": "Birth date label (0-40 chars)." },
+        "portraitKey": { "type": "string", "description": "Portrait drawable or stylized preset key." },
+        "hairColorHex": { "type": "string", "description": "Hex color swatch for hair." },
+        "accentColorHex": { "type": "string", "description": "Hex glow color swatch." },
+        "hairStyles": { "type": "array", "description": "Up to 8 hair style chips." },
+        "flaws": { "type": "array", "description": "Up to 8 personality flaw chips." },
+        "habits": { "type": "array", "description": "Up to 8 habit chips." },
+        "jewelry": { "type": "array", "description": "Up to 8 accessory or jewelry chips." },
+        "competence": { "type": "integer", "description": "Slider value 0-100." },
+        "drive": { "type": "integer", "description": "Slider value 0-100." },
+        "passion": { "type": "integer", "description": "Slider value 0-100." },
+        "agreeableness": { "type": "integer", "description": "Slider value 0-100." },
+        "mystery": { "type": "integer", "description": "Slider value 0-100." },
+        "backstory": { "type": "string", "description": "Character backstory prose (0-2000 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "title", "realm", "age", "birthday", "portraitKey", "hairColorHex", "accentColorHex", "hairStyles", "flaws", "habits", "jewelry", "competence", "drive", "passion", "agreeableness", "mystery", "backstory", "createdAt", "updatedAt"]
+    },
+    "StoryPanel": {
+      "title": "StoryPanel",
+      "description": "A storyboard comic panel created in the Dreamtale Panel Studio.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "storyId": { "type": "string", "description": "Associated story ID." },
+        "orderIndex": { "type": "integer", "description": "Zero-based timeline order (0-500)." },
+        "layoutType": { "type": "string", "enum": ["FULL", "SPLIT_H", "DIAGONAL", "TRIPLE"] },
+        "backdropKey": { "type": "string", "description": "Artwork or twilight gradient preset key." },
+        "atmosphere": { "type": "string", "enum": ["STARLIGHT", "EMBERS", "AURORA", "PETALS", "FIREFLIES", "RAIN", "NONE"] },
+        "bubbleShape": { "type": "string", "enum": ["SPEECH", "THOUGHT", "SHOUT", "NARRATION", "WHISPER", "NONE"] },
+        "bubbleAnchor": { "type": "string", "enum": ["TOP_LEFT", "TOP_RIGHT", "CENTER", "BOTTOM_LEFT", "BOTTOM_RIGHT"] },
+        "dialogue": { "type": "string", "description": "Bubble dialogue text (0-400 chars)." },
+        "speakerName": { "type": "string", "description": "Tagged speaker name (0-80 chars)." },
+        "moodColorHex": { "type": "string", "description": "Timeline node accent hex color." },
+        "caption": { "type": "string", "description": "Short panel scene caption (0-240 chars)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "storyId", "orderIndex", "layoutType", "backdropKey", "atmosphere", "bubbleShape", "bubbleAnchor", "dialogue", "speakerName", "moodColorHex", "caption", "createdAt", "updatedAt"]
+    },
+    "ReaderPreferences": {
+      "title": "ReaderPreferences",
+      "description": "User soundscape and reader display settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "soundscape": { "type": "string", "enum": ["OFF", "STARLIGHT", "RAIN", "MUSIC_BOX"] },
+        "defaultAtmosphere": { "type": "string", "enum": ["STARLIGHT", "EMBERS", "AURORA", "PETALS", "FIREFLIES", "RAIN", "NONE"] },
+        "readerTextScale": { "type": "integer", "description": "Text scale percentage (80-140)." },
+        "autoScrollSpeed": { "type": "integer", "description": "Auto-scroll speed slider (0-100)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "soundscape", "defaultAtmosphere", "readerTextScale", "autoScrollSpeed", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "User-isolated stories, bookmarks, reading progress, and reader notes."
+    },
+    "/users/{userId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/CharacterProfile" },
+      "description": "User-isolated Character Codex sheets."
+    },
+    "/users/{userId}/panels/{panelId}": {
+      "schema": { "$ref": "#/entities/StoryPanel" },
+      "description": "User-isolated Dreamtale comic storyboard panels."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/ReaderPreferences" },
+      "description": "User-isolated reader and soundscape preferences."
+    }
+  }
+}

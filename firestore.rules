@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHex(value) {
+      return value is string && value.size() >= 7 && value.size() <= 9 && value.matches('^#[0-9a-fA-F]{6,8}$');
+    }
+
+    function isValidAtmosphere(value) {
+      return value in ['STARLIGHT', 'EMBERS', 'AURORA', 'PETALS', 'FIREFLIES', 'RAIN', 'NONE'];
+    }
+
+    function isValidSoundscape(value) {
+      return value in ['OFF', 'STARLIGHT', 'RAIN', 'MUSIC_BOX'];
+    }
+
+    function isValidStringList(value, maxSize) {
+      return value is list && value.size() <= maxSize && (value.size() == 0 || (value[0] is string && value[0].size() <= 40));
+    }
+
+    function isValidStory(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.author is string && data.author.size() >= 1 && data.author.size() <= 80 &&
+        data.synopsis is string && data.synopsis.size() <= 1200 &&
+        data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 40 &&
+        data.coverKey is string && data.coverKey.size() >= 1 && data.coverKey.size() <= 60 &&
+        isValidAtmosphere(data.atmosphere) &&
+        data.bookmarked is bool &&
+        data.liked is bool &&
+        data.currentChapter is int && data.currentChapter >= 0 && data.currentChapter <= 999 &&
+        data.totalChapters is int && data.totalChapters >= 1 && data.totalChapters <= 999 &&
+        data.customStory is bool &&
+        data.readerNote is string && data.readerNote.size() <= 1000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCharacter(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.title is string && data.title.size() <= 80 &&
+        data.realm is string && data.realm.size() <= 80 &&
+        data.age is int && data.age >= 0 && data.age <= 9999 &&
+        data.birthday is string && data.birthday.size() <= 40 &&
+        data.portraitKey is string && data.portraitKey.size() >= 1 && data.portraitKey.size() <= 60 &&
+        isValidHex(data.hairColorHex) &&
+        isValidHex(data.accentColorHex) &&
+        isValidStringList(data.hairStyles, 8) &&
+        isValidStringList(data.flaws, 8) &&
+        isValidStringList(data.habits, 8) &&
+        isValidStringList(data.jewelry, 8) &&
+        data.competence is int && data.competence >= 0 && data.competence <= 100 &&
+        data.drive is int && data.drive >= 0 && data.drive <= 100 &&
+        data.passion is int && data.passion >= 0 && data.passion <= 100 &&
+        data.agreeableness is int && data.agreeableness >= 0 && data.agreeableness <= 100 &&
+        data.mystery is int && data.mystery >= 0 && data.mystery <= 100 &&
+        data.backstory is string && data.backstory.size() <= 2000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPanel(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.storyId is string && isValidId(data.storyId) &&
+        data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 500 &&
+        data.layoutType in ['FULL', 'SPLIT_H', 'DIAGONAL', 'TRIPLE'] &&
+        data.backdropKey is string && data.backdropKey.size() >= 1 && data.backdropKey.size() <= 60 &&
+        isValidAtmosphere(data.atmosphere) &&
+        data.bubbleShape in ['SPEECH', 'THOUGHT', 'SHOUT', 'NARRATION', 'WHISPER', 'NONE'] &&
+        data.bubbleAnchor in ['TOP_LEFT', 'TOP_RIGHT', 'CENTER', 'BOTTOM_LEFT', 'BOTTOM_RIGHT'] &&
+        data.dialogue is string && data.dialogue.size() <= 400 &&
+        data.speakerName is string && data.speakerName.size() <= 80 &&
+        isValidHex(data.moodColorHex) &&
+        data.caption is string && data.caption.size() <= 240 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPreferences(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidSoundscape(data.soundscape) &&
+        isValidAtmosphere(data.defaultAtmosphere) &&
+        data.readerTextScale is int && data.readerTextScale >= 80 && data.readerTextScale <= 140 &&
+        data.autoScrollSpeed is int && data.autoScrollSpeed >= 0 && data.autoScrollSpeed <= 100 &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/stories/{storyId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(storyId);
+      allow create: if isOwner(userId) && isValidId(storyId) &&
+        incoming().keys().hasAll(['userId', 'title', 'author', 'synopsis', 'genre', 'coverKey', 'atmosphere', 'bookmarked', 'liked', 'currentChapter', 'totalChapters', 'customStory', 'readerNote', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'title', 'author', 'synopsis', 'genre', 'coverKey', 'atmosphere', 'bookmarked', 'liked', 'currentChapter', 'totalChapters', 'customStory', 'readerNote', 'createdAt', 'updatedAt']) &&
+        isValidStory(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(storyId) &&
+        isValidStory(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'author', 'synopsis', 'genre', 'coverKey', 'atmosphere', 'bookmarked', 'liked', 'currentChapter', 'totalChapters', 'readerNote', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(storyId);
+    }
+
+    match /users/{userId}/characters/{characterId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(characterId);
+      allow create: if isOwner(userId) && isValidId(characterId) &&
+        incoming().keys().hasAll(['userId', 'name', 'title', 'realm', 'age', 'birthday', 'portraitKey', 'hairColorHex', 'accentColorHex', 'hairStyles', 'flaws', 'habits', 'jewelry', 'competence', 'drive', 'passion', 'agreeableness', 'mystery', 'backstory', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'title', 'realm', 'age', 'birthday', 'portraitKey', 'hairColorHex', 'accentColorHex', 'hairStyles', 'flaws', 'habits', 'jewelry', 'competence', 'drive', 'passion', 'agreeableness', 'mystery', 'backstory', 'createdAt', 'updatedAt']) &&
+        isValidCharacter(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(characterId) &&
+        isValidCharacter(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'title', 'realm', 'age', 'birthday', 'portraitKey', 'hairColorHex', 'accentColorHex', 'hairStyles', 'flaws', 'habits', 'jewelry', 'competence', 'drive', 'passion', 'agreeableness', 'mystery', 'backstory', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(characterId);
+    }
+
+    match /users/{userId}/panels/{panelId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(panelId);
+      allow create: if isOwner(userId) && isValidId(panelId) &&
+        incoming().keys().hasAll(['userId', 'storyId', 'orderIndex', 'layoutType', 'backdropKey', 'atmosphere', 'bubbleShape', 'bubbleAnchor', 'dialogue', 'speakerName', 'moodColorHex', 'caption', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'storyId', 'orderIndex', 'layoutType', 'backdropKey', 'atmosphere', 'bubbleShape', 'bubbleAnchor', 'dialogue', 'speakerName', 'moodColorHex', 'caption', 'createdAt', 'updatedAt']) &&
+        isValidPanel(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(panelId) &&
+        isValidPanel(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['storyId', 'orderIndex', 'layoutType', 'backdropKey', 'atmosphere', 'bubbleShape', 'bubbleAnchor', 'dialogue', 'speakerName', 'moodColorHex', 'caption', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(panelId);
+    }
+
+    match /users/{userId}/preferences/{prefId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && prefId == 'settings';
+      allow create: if isOwner(userId) && prefId == 'settings' &&
+        incoming().keys().hasAll(['userId', 'soundscape', 'defaultAtmosphere', 'readerTextScale', 'autoScrollSpeed', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'soundscape', 'defaultAtmosphere', 'readerTextScale', 'autoScrollSpeed', 'updatedAt']) &&
+        isValidPreferences(incoming(), userId);
+      allow update: if isOwner(userId) && prefId == 'settings' &&
+        isValidPreferences(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['soundscape', 'defaultAtmosphere', 'readerTextScale', 'autoScrollSpeed', 'updatedAt']);
+      allow delete: if isOwner(userId) && prefId == 'settings';
+    }
+  }
+}
